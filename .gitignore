@@ -53,3 +53,11 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+
+# build directories
+build/
+st7789/build/
+
+# IDEs and editor settings
+.vscode/
