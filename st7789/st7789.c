@@ -8,6 +8,7 @@
 #include <math.h>
 
 #include "pico/stdlib.h"
+#include "pico/rand.h"
 #include "hardware/pio.h"
 #include "hardware/gpio.h"
 #include "hardware/interp.h"
@@ -212,6 +213,7 @@ int main() {
     gpio_put(PIN_BL, 1);
 
 
+
     // st7789_start_pixels(pio, sm);
     // for (int y = 0; y < SCREEN_HEIGHT; ++y) {
     //     interp0->accum[0] = 0;                 // u starts at column 0
@@ -236,7 +238,7 @@ int main() {
     for (size_t i = 0; i < 10; i++)
     {
             drawRect(pio, sm, 0x4FF0 + i,
-     32, 33, i + 20, 20 + i );
+     get_rand_32() % 321, get_rand_32() % 241, i + 20, 20 + i );
      sleep_ms(231);
     }
     
