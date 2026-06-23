@@ -1,9 +1,12 @@
 cmake_minimum_required(VERSION 3.13)
 
-include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+include(
+    $ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake
+    )
 
 project(pio_st7789_lcd C CXX ASM)
 
+set(PICO_BOARD pico2)
 pico_sdk_init()
 
 add_executable(pio_st7789_lcd)
