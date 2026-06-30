@@ -6,6 +6,7 @@
 
 #include <stdio.h>
 #include <math.h>
+#include <stdlib.h>
 
 #include "pico/stdlib.h"
 #include "pico/rand.h"
@@ -17,8 +18,8 @@
 #include "photo.h"
 #include "font.h"
 // Tested with the parts that have the height of 240 and 320
-#define SCREEN_WIDTH 240
-#define SCREEN_HEIGHT 320
+#define SCREEN_WIDTH 320
+#define SCREEN_HEIGHT 240
 
 // #define IMAGE_SIZE 256
 // #define LOG_IMAGE_SIZE 8
@@ -35,6 +36,8 @@
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
+
+uint16_t fb0 [SCREEN_WIDTH * SCREEN_HEIGHT];
 
 /**  
   * ST7789 init sequence 
@@ -68,7 +71,9 @@ static const uint8_t st7789_init_seq[] = {
         1,  20, 0x01,                         // Software reset
         1,  10, 0x11,                         // Exit sleep mode
         2,  2,  0x3a, 0x55,                   // Set colour mode to 16 bit
-        2,  0,  0x36, 0x00,                   // Set MADCTL: row then column, refresh is bottom to top ????
+
+        2,  0,  0x36, 0x70,                   // Set MADCTL: row then column, refresh is bottom to top ????
+
         5,  0,  0x2a, 0x00, 0x00, SCREEN_WIDTH  >> 8, SCREEN_WIDTH  & 0xff,   // CASET: column addresses
         5,  0,  0x2b, 0x00, 0x00, SCREEN_HEIGHT >> 8, SCREEN_HEIGHT & 0xff,   // RASET: row addresses
         1,  2,  0x13,                         // Normal display on, then 10 ms delay
@@ -113,58 +118,8 @@ static inline void st7789_start_pixels(PIO pio, uint sm) {
 }
 
 
-static void animation1 (PIO pio, uint sm)
-{
-    int square_size = 1;
-    uint16_t colour1 = 0xFFFF; // White
-    uint16_t colour2 = 0x0000; // Black
-
-    st7789_start_pixels(pio, sm);
-    for (;;) {
-        for (int y = 0; y < SCREEN_HEIGHT; ++y) {
-            for (int x = 0; x < SCREEN_WIDTH; ++x) {
-                uint16_t colour = ((x / square_size + y / square_size) % 2 == 0) ? colour1 : colour2;
-                st7789_lcd_put(pio, sm, colour >> 8);
-                st7789_lcd_put(pio, sm, colour & 0xff);
-            }
-        }
-        square_size += 1;
-        if (square_size > 49) break; // Stop after 50 iterations
-        sleep_ms(100);
-    }
-
-}
-
-static void animation2(PIO pio, uint sm)
-{
-    st7789_start_pixels(pio, sm);
-    int f = 0;
-    for (;;) {
-        for (int y = 0; y < SCREEN_HEIGHT; ++y) {
-            for (int x = 0; x < SCREEN_WIDTH; ++x) {
-                uint16_t colour = (x * f) ^ (y * f); 
-                st7789_lcd_put(pio, sm, colour >> 8);
-                st7789_lcd_put(pio, sm, colour & 0xff);
-            }
-        }
-        f++;
-        if (f > 255) break; 
-        sleep_ms(100);
-    }
-}
 
 
-
-void fillScreen (PIO pio, uint sm, uint16_t colour)
-{
-    for (int y = 0; y < SCREEN_HEIGHT; ++y) {
-            for (int x = 0; x < SCREEN_WIDTH; ++x) {
-                st7789_lcd_put(pio, sm, colour >> 8);
-                st7789_lcd_put(pio, sm, colour & 0xff);
-            }
-        }
-    return;
-}
 
 void lcd_set_window(PIO pio, uint sm, uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1) {
     uint8_t caset[] = {0x2a, x0 >> 8, x0 & 0xff, x1 >> 8, x1 & 0xff};
@@ -177,17 +132,107 @@ void lcd_reset_window(PIO pio, uint sm) {
     lcd_set_window(pio, sm, 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
 }
 
-void drawRect(PIO pio, uint sm, uint16_t colour,
-     uint16_t startX, uint16_t startY, uint16_t width, uint16_t height) {
-    lcd_set_window(pio, sm, startX, startY, startX + width - 1, startY + height - 1);
+// void drawPixel(PIO pio, uint sm, uint16_t x, uint16_t y, uint16_t colour)
+// {
+//     lcd_set_window(pio,sm,x,y,x,y);
+//     st7789_start_pixels(pio, sm);
+
+//     st7789_lcd_put(pio, sm, colour >> 8);
+//     st7789_lcd_put(pio, sm, colour & 0xff);
+//     lcd_reset_window(pio, sm);
+//     return;
+// }
+
+// void fillScreen (PIO pio, uint sm, uint16_t colour)
+// {
+//     lcd_reset_window(pio, sm);
+//     st7789_start_pixels(pio, sm);
+
+//     for (int y = 0; y < SCREEN_HEIGHT; ++y) {
+//             for (int x = 0; x < SCREEN_WIDTH; ++x) {
+//                 st7789_lcd_put(pio, sm, colour >> 8);
+//                 st7789_lcd_put(pio, sm, colour & 0xff);
+//             }
+//         }
+//     return;
+// }
+
+
+
+// void drawRect(PIO pio, uint sm, uint16_t colour,
+//      uint16_t startX, uint16_t startY, uint16_t width, uint16_t height) {
+//     lcd_set_window(pio, sm, startX, startY, startX + width - 1, startY + height - 1);
+//     st7789_start_pixels(pio, sm);
+//     for (int y = 0; y < height; ++y) {
+//         for (int x = 0; x < width; ++x) {
+//             st7789_lcd_put(pio, sm, colour >> 8);
+//             st7789_lcd_put(pio, sm, colour & 0xff);
+//         }
+//     }
+//     lcd_reset_window(pio, sm);
+// }
+
+
+
+
+
+void drawBuffer(PIO pio, uint sm)
+{
+    lcd_reset_window(pio,sm);
     st7789_start_pixels(pio, sm);
-    for (int y = 0; y < height; ++y) {
-        for (int x = 0; x < width; ++x) {
-            st7789_lcd_put(pio, sm, colour >> 8);
-            st7789_lcd_put(pio, sm, colour & 0xff);
+    
+    for(int i = 0; i < SCREEN_WIDTH * SCREEN_HEIGHT; i++)
+    {
+        st7789_lcd_put(pio, sm, fb0[i] >> 8);
+        st7789_lcd_put(pio, sm, fb0[i] & 0xff);
+    }
+}
+
+void clearBuffer()
+{
+    for(int i = 0; i < SCREEN_WIDTH * SCREEN_HEIGHT; i++)
+    {
+        fb0[i] = 0x0;
+    }  
+}
+
+void drawPixel(uint16_t x, uint16_t y, uint16_t colour)
+{
+    if(x >= SCREEN_WIDTH || y >= SCREEN_HEIGHT) return;
+    fb0[y * SCREEN_WIDTH + x] = colour;
+}
+
+void drawLine(int x0, int y0, int x1, int y1, uint16_t colour)
+{
+    int dx = abs(x1 - x0);
+    int sx = x0 < x1 ? 1 : -1;
+
+    int dy = -abs(y1 - y0);
+    int sy = y0 < y1 ? 1 : -1;
+
+    int err = dx + dy;
+
+    while (1)
+    {
+        drawPixel(x0, y0, colour);
+
+        if (x0 == x1 && y0 == y1)
+            break;
+
+        int e2 = 2 * err;
+
+        if (e2 >= dy)
+        {
+            err += dy;
+            x0 += sx;
+        }
+
+        if (e2 <= dx)
+        {
+            err += dx;
+            y0 += sy;
         }
     }
-    lcd_reset_window(pio, sm);
 }
 
 int main() {
@@ -224,26 +269,18 @@ int main() {
     //         st7789_lcd_put(pio, sm, colour & 0xff);
     //     }
     // }
-    for (;;)
-{    animation1(pio, sm);
-    // animation2(pio, sm);
-    fillScreen(pio, sm , 0x0000);
-    // textWrite(pio, sm, "Salam", 10, 10 , 0x3432, 0x2144);
-    sleep_ms(400);
-    fillScreen(pio, sm , 0x0F00);
-    sleep_ms(433);
-    fillScreen(pio, sm , 0x00FF);
-    sleep_ms(272);
-    fillScreen(pio, sm , 0x0000);
-    for (size_t i = 0; i < 10; i++)
-    {
-            drawRect(pio, sm, 0x4FF0 + i,
-     get_rand_32() % 321, get_rand_32() % 241, i + 20, 20 + i );
-     sleep_ms(231);
-    }
-    
+    clearBuffer();         
+    drawBuffer(pio, sm);
 
-}
+
+    for(;;)
+    {
+        drawLine(get_rand_32()%320,get_rand_32()%240,get_rand_32()%320,get_rand_32()%240,get_rand_32()%65536);  
+
+        drawBuffer(pio, sm);
+
+        sleep_ms(16);
+    }
 
     
 }
