@@ -1,11 +1,11 @@
 import os
 from PIL import Image
 
-file = '/Users/vugar/Desktop/Prediction.png'
+file = '***'
 variable = 'photo' #don't change
 
-width = 256
-heigth = 256
+width = 320
+heigth = 240
 
 img = Image.open(file)
 img = img.resize((width, heigth), Image.LANCZOS)
