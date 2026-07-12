@@ -63,7 +63,7 @@ uint16_t fb0 [SCREEN_WIDTH * SCREEN_HEIGHT];
 
 
 /**
- *      90 deg Rotation   0x30
+ *      90 deg Rotation   0xA0
  *     270 deg Rotation   0x70
  */
 
@@ -76,7 +76,7 @@ static const uint8_t st7789_init_seq[] = {
         1,  10, 0x11,                         // Exit sleep mode
         2,  2,  0x3a, 0x55,                   // Set colour mode to 16 bit
 
-        2,  0,  0x36, 0x30,
+        2,  0,  0x36, 0xA0,
         5,  0,  0x2a, 0x00, 0x00, SCREEN_WIDTH  >> 8, SCREEN_WIDTH  & 0xff,   // CASET: column addresses
         5,  0,  0x2b, 0x00, 0x00, SCREEN_HEIGHT >> 8, SCREEN_HEIGHT & 0xff,   // RASET: row addresses
         1,  2,  0x13,                         // Normal display on, then 10 ms delay
@@ -437,10 +437,10 @@ void fillRainbowRectRadial(uint16_t x0, uint16_t y0, uint16_t w, uint16_t h)
 
 void drawBitmap(uint16_t x0, uint16_t y0, uint16_t w, uint16_t h, const uint16_t *bitmap)
 {
-    for (int y = h; 0 < y; --y)
+    for (int y = 0; y < h; ++y)
     {
         if (y + y0 < 0 || y + y0 >= SCREEN_HEIGHT) continue;
-        for (int x = w; 0 < x; --x)
+        for (int x = 0; x < w; ++x)
         {
             if (x + x0 < 0 || x + x0 >= SCREEN_WIDTH) continue;
             drawPixel(x + x0, y + y0, bitmap[y * w + x]);
@@ -521,6 +521,7 @@ int main() {
     clearBuffer();
     drawBitmap(0, 0, 320, 240, photo);
     drawBuffer(pio, sm);
+    sleep_ms(10000);
     clearBuffer();
     drawBuffer(pio, sm);
     for(;;)
