@@ -31,7 +31,7 @@ with open("photo.h", "w") as output:
         output.write(f"0x{byte:04X}")
         if idx < len(pixels) - 1:
             output.write(", ")
-        if (idx + 1) % 64 == 0:
+        if (idx + 1) % 128 == 0:
             output.write('\n    ')
     
     output.write(f'\n}};\n\n')

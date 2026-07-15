@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2020 Raspberry Pi (Trading) Ltd.
+ * Copyright (c) 2026 Raspberry Pi (Trading) Ltd.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -17,6 +17,8 @@
 #include "st7789_lcd.pio.h"
 #include "photo.h"
 #include "font.h"
+
+
 // Tested with the parts that have the height of 240 and 320
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 240
@@ -496,7 +498,7 @@ int main() {
     int prevCentreY = centreY;
     int prevCentreX = centreX;
     int rad = 50;
-    fillScreen(0x0,pio, sm);
+    // fillScreen(0x0,pio, sm);
     // for (size_t i = 0; i < 1000; ++i)
     // {
     //     fillRect(centreX, centreY, 17, 40, rainbow565());
@@ -504,82 +506,87 @@ int main() {
     //     drawBuffer(pio, sm);
 
     // }
-    clearBuffer(); 
-    drawBuffer(pio, sm);
+    // clearBuffer(); 
+    // drawBuffer(pio, sm);
     // fillRainbowRectRadial(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
     // drawBuffer(pio, sm);
     // sleep_ms(5000);
 
-    for (int k = 1;k < 50;(++k) )
-    {    
-        // clearBuffer(); 
-        fillRainbowRectDiagonal(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,k);
-        drawBuffer(pio, sm);
-        k %= 1536;
+    // for (int k = 1;k < 500;(++k) )
+    // {    
+    //     // clearBuffer(); 
+    //     fillRainbowRectDiagonal(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,k);
+    //     drawBuffer(pio, sm);
+    //     k %= 1536;
 
-    }
-    clearBuffer();
+    // }
+    // clearBuffer();
     drawBitmap(0, 0, 320, 240, photo);
     drawBuffer(pio, sm);
-    sleep_ms(10000);
-    clearBuffer();
-    drawBuffer(pio, sm);
-    for(;;)
-    {
-        drawPixel(get_rand_32() % 320,
-              get_rand_32() % 240,
-              0xFFFF);
-        drawBuffer(pio, sm);
-    }
+    // sleep_ms(10000);
+    // clearBuffer();
+    // drawBuffer(pio, sm);
     // for(;;)
-    // {   
-    //     drawCircle(prevCentreX, prevCentreY , rad, 0x0);
-        
+    // {
+    //     drawPixel(get_rand_32() % 320,
+    //           get_rand_32() % 240,
+    //           0xFFFF);
     //     drawBuffer(pio, sm);
-
-    //     // sleep_ms(16);
-    //     // drawLine(get_rand_32()%320,get_rand_32()%240,get_rand_32()%320,get_rand_32()%240,get_rand_32()%65536);  
-
-    //     prevCentreY = centreY;
-    //     prevCentreX = centreX;
-        
-    //     centreX += dx;
-    //     centreY += dy;
-
-    //     if ((centreX + rad) >= SCREEN_WIDTH)
-    //     {
-    //         centreX = SCREEN_WIDTH - rad;
-
-    //         int sX = (get_rand_32() % 199) + 1;
-    //         dx = (dx > 0) ? -sX : sX;
-    //     }
-    //     else if ((centreX - rad) <= 0 )
-    //     {
-    //         centreX = rad;
-
-    //         int sX = (get_rand_32() % 199) + 1;
-    //         dx = (dx > 0) ? -sX : sX;
-    //     }
-        
-    //     if ((centreY + rad) >= SCREEN_HEIGHT)
-    //     {
-    //         centreY = SCREEN_HEIGHT - rad;
-
-    //         int sY = (get_rand_32() % 199) + 1;
-    //         dy = (dy > 0) ? -sY : sY;
-    //     }
-    //     else if ((centreY - rad) <= 0 )
-    //     {
-    //         centreY = rad;
-
-    //         int sY = (get_rand_32() % 199) + 1;
-    //         dy = (dy > 0) ? -sY : sY;
-    //     }
-    //     drawCircle(centreX, centreY , rad, rainbow565());
-    //     drawBuffer(pio, sm);
-    //     //
-    //     // sleep_ms(16);
     // }
+    for(;;)
+    {   
+        // drawCircle(prevCentreX, prevCentreY , rad, 0x0);
+        drawBitmap(0, 0, 320, 240, photo);
+        
+        drawBuffer(pio, sm);
+
+        // sleep_ms(16);
+        // drawLine(get_rand_32()%320,get_rand_32()%240,get_rand_32()%320,get_rand_32()%240,get_rand_32()%65536);  
+
+        prevCentreY = centreY;
+        prevCentreX = centreX;
+        
+        centreX += dx;
+        centreY += dy;
+
+        if ((centreX + rad) >= SCREEN_WIDTH)
+        {
+            centreX = SCREEN_WIDTH - rad;
+
+            int sX = (get_rand_32() % 199) + 1;
+            dx = (dx > 0) ? -sX : sX;
+        }
+        else if ((centreX - rad) <= 0 )
+        {
+            centreX = rad;
+
+            int sX = (get_rand_32() % 199) + 1;
+            dx = (dx > 0) ? -sX : sX;
+        }
+        
+        if ((centreY + rad) >= SCREEN_HEIGHT)
+        {
+            centreY = SCREEN_HEIGHT - rad;
+
+            int sY = (get_rand_32() % 199) + 1;
+            dy = (dy > 0) ? -sY : sY;
+        }
+        else if ((centreY - rad) <= 0 )
+        {
+            centreY = rad;
+
+            int sY = (get_rand_32() % 199) + 1;
+            dy = (dy > 0) ? -sY : sY;
+        }
+        for(int i = 0; i < rad; ++i)
+        {
+            drawCircle(centreX, centreY , rad - i, rainbow565());
+        }
+        // drawCircle(centreX, centreY , rad, rainbow565());
+        drawBuffer(pio, sm);
+        //
+        // sleep_ms(16);
+    }
 
     
 }
